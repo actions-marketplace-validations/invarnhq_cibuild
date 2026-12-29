@@ -35,7 +35,7 @@ From your project root, let cibuild scan the project and generate a pipeline wit
 ci init --create
 ```
 
-This auto-detects the platform (iOS/Android), configures build settings, collects secrets from disk, and generates a ready-to-use GitHub Actions workflow — fully non-interactive, works with AI agents and scripts.
+This auto-detects the platform (iOS/Android), configures build settings, and collects secrets from disk — fully non-interactive, works with AI agents and scripts.
 
 ### Option 2. Interactive wizard
 
@@ -53,7 +53,7 @@ If you already have a pipeline YAML file:
 ci init --import path/to/pipeline.yml
 ```
 
-All three methods scaffold the `.ci/pipelines/` directory, generate `.github/workflows/ci.yml`, validate dependencies, and set up `.gitignore`.
+All three methods scaffold the `.ci/pipelines/` directory, validate dependencies, and set up `.gitignore`. Add `--github-actions` to also write a ready-to-use GitHub Actions workflow, `.github/workflows/ci.yml`.
 
 ### Customize
 
@@ -107,9 +107,13 @@ ci run .ci/pipelines/cibuild.yml -w release    # Run a specific workflow
 Secrets are stored locally in `.cibuild-secrets.json` and never committed.
 
 ```bash
-ci secrets add KEYSTORE_PASSWORD pipeline.yml
-ci secrets add KEYSTORE_BASE64 pipeline.yml --file release.keystore
 ci secrets add SLACK_WEBHOOK pipeline.yml -w release
+# Android release signing (gradle-build 1.1 reads these when its inputs are left out)
+base64 < release.keystore > release.keystore.b64
+ci secrets add ANDROID_SIGNING_KEYSTORE_BASE64 pipeline.yml --file release.keystore.b64 -w release
+ci secrets add ANDROID_SIGNING_KEYSTORE_PASSWORD pipeline.yml -w release
+ci secrets add ANDROID_SIGNING_KEY_ALIAS pipeline.yml -w release
+ci secrets add ANDROID_SIGNING_KEY_PASSWORD pipeline.yml -w release
 ```
 
 ### Deploy to GitHub
